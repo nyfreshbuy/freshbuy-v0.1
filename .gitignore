@@ -19,3 +19,5 @@ Thumbs.db
 # Local storefront QA output
 qa/*.png
 qa/results.json
+
+qa/print-output/

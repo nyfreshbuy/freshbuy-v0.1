@@ -811,9 +811,81 @@
     }
   }
 
+  // Keep the editor in this history entry when a browser opens a print page.
+  // This also works when Back cannot restore the document from BFCache.
+  function rememberPrintEditor() {
+    const fields = [...document.querySelectorAll("input[id], select[id], textarea[id]")]
+      .map((el) => ({
+        id: el.id, value: el.value, checked: el.checked,
+        selectedLabel: el.selectedOptions?.[0]?.textContent,
+      }));
+    const rows = [...itemsTbody.querySelectorAll("tr")].map((tr) => ({
+      values: Object.fromEntries([...tr.querySelectorAll("input[data-k]")]
+        .map((el) => [el.dataset.k, el.value])),
+      stock: tr.querySelector('[data-k="stock"]')?.dataset.stock,
+      manualPrice: tr.dataset.manualPrice,
+    }));
+    history.replaceState({ ...history.state, invoicePrintEditor: {
+      fields, rows, currentInvoiceId, hint: hint?.textContent || "",
+    } }, "");
+  }
+
+  function clearPrintEditor() {
+    const state = { ...history.state };
+    delete state.invoicePrintEditor;
+    history.replaceState(state, "");
+  }
+
+  function restorePrintEditor() {
+    const saved = history.state?.invoicePrintEditor;
+    if (!saved) return;
+    for (const field of saved.fields) {
+      const el = document.getElementById(field.id);
+      if (!el) continue;
+      if (el.tagName === "SELECT" && field.value &&
+          ![...el.options].some((option) => option.value === field.value)) {
+        el.add(new Option(field.selectedLabel || field.value, field.value));
+      }
+      el.value = field.value;
+      if (el.type === "checkbox") el.checked = field.checked;
+    }
+    itemsTbody.innerHTML = "";
+    for (const row of saved.rows) {
+      addRow({ ...row.values, stock: row.stock === "" ? undefined : row.stock });
+      itemsTbody.lastElementChild.dataset.manualPrice = row.manualPrice;
+    }
+    currentInvoiceId = saved.currentInvoiceId;
+    if (btnPrint) btnPrint.disabled = !currentInvoiceId;
+    setShipDisabled(!!sameAsSold?.checked);
+    recalcTotals();
+    setHint(saved.hint);
+    clearPrintEditor();
+  }
+
+  window.addEventListener("pageshow", (event) => {
+    // A cached document already has the live form and saved invoice identity.
+    if (event.persisted && history.state?.invoicePrintEditor) clearPrintEditor();
+  });
+
+  function openPrintPage(url) {
+    // Native containers already handle new windows. Browsers should not depend
+    // on popup permissions (or user activation surviving an async lookup).
+    if (window.Capacitor?.isNativePlatform?.()) {
+      window.open(url, "_blank", "noopener");
+      return;
+    }
+    try {
+      rememberPrintEditor();
+    } catch (error) {
+      setHint("无法保留当前发票内容，请先保存发票后重试打印。");
+      return;
+    }
+    window.location.assign(url);
+  }
+
   function openInvoicePrintPage(id) {
     if (!id) return;
-    window.open(`/admin/print_invoice.html?id=${encodeURIComponent(id)}`, "_blank", "noopener");
+    openPrintPage(`/admin/print_invoice.html?id=${encodeURIComponent(id)}`);
   }
 
   async function printInvoice() {
@@ -889,7 +961,7 @@
     qs.set("from", from);
     qs.set("to", to);
     if (userId) qs.set("userId", userId);
-    window.open(`/admin/print_statement.html?${qs.toString()}`, "_blank", "noopener");
+    openPrintPage(`/admin/print_statement.html?${qs.toString()}`);
   }
 
   async function printStatementPdf() {
@@ -1184,5 +1256,6 @@
     await loadUsers("");
     ensureSearchList();
     setHint("✅ 已加载用户/商品。Description 支持搜索商品并显示库存。");
+    restorePrintEditor();
   })();
 })();
