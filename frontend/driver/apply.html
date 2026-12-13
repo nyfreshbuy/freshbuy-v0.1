@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>申请成为司机｜在鲜购</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0fdf4;color:#17251d;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:24px 16px}main{max-width:480px;margin:auto;background:white;border-radius:20px;padding:26px;box-shadow:0 10px 30px #0001}a{color:#166534}h1{font-size:27px;margin-bottom:12px}p{line-height:1.65;color:#526058}label{display:block;margin:18px 0 6px}input,textarea{font:inherit;width:100%;padding:12px;border:1px solid #b8c6bd;border-radius:10px}textarea{resize:vertical}input:focus,textarea:focus{outline:2px solid #15803d;outline-offset:2px}.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.6}.consent input{width:20px;height:20px;flex:none}button{width:100%;padding:14px;margin-top:20px;background:#15803d;color:white;font-family:inherit;font-size:17px;font-weight:600;border:0;border-radius:12px}button:disabled{opacity:.6}#result{white-space:pre-wrap;line-height:1.7;padding-top:14px}small{color:#526058}
+</style></head><body><main>
+<a href="/driver/login.html">← 返回司机登录</a>
+<h1>申请成为司机</h1><p>欢迎社会临时配送人员申请加入。我们将电话联系核实资料，通过后提供登录方式并安排配送。任务安排以实际配送需求为准。</p>
+<p>也可以电话申请：<a href="tel:+19297070098">929-707-0098</a></p>
+<form id="applicationForm">
+<label for="name">姓名</label><input id="name" name="name" autocomplete="name" required maxlength="80">
+<label for="phone">联系电话</label><input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="30" placeholder="例如：929-707-0098">
+<label for="area">希望配送的城市 / 区域</label><input id="area" name="area" required maxlength="120" placeholder="例如：Queens / 法拉盛">
+<label for="availability">可工作时间（选填）</label><textarea id="availability" name="availability" rows="3" maxlength="300" placeholder="例如：周末、工作日晚间"></textarea>
+<label class="consent"><input id="consent" name="consent" type="checkbox" required><span>我同意在鲜购使用以上资料处理配送申请，并就本申请电话联系我。资料用途及保护方式见<a href="/user/privacy.html">隐私政策</a>。</span></label>
+<small>无需提交证件、银行资料或密码。需要修改或撤回申请，请拨打招募电话。</small>
+<button id="submitApplication" type="submit">提交申请</button>
+</form><div id="result" role="status" aria-live="polite"></div>
+<script src="/driver/assets/js/driver_apply.js"></script></main></body></html>

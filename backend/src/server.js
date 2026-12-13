@@ -1,3 +1,4 @@
+import { createApplicationRouter, createAdminApplicationRouter } from "./routes/driver_applications.js";
 // backend/src/server.js
 import "dotenv/config";
 import express from "express";
@@ -161,6 +162,8 @@ app.use("/api/admin/orders", adminOrdersRouter);
 
 // ✅✅✅ 先挂最具体的（避免被 /api/driver 吃掉）
 // （只挂一次！driver_orders.js 只负责 /api/driver/orders/...）
+app.use("/api/driver/applications", createApplicationRouter());
+app.use("/api/admin/driver-applications", createAdminApplicationRouter());
 app.use("/api/driver/orders", driverOrdersRouter);
 app.use("/api/admin/products", adminProductsRouter); // ✅ 放这里（关键）
 app.use("/api/admin/users", adminUsersMongoRouter);  // ✅ 建议也放这里（同理）
